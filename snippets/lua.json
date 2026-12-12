@@ -96,6 +96,7 @@
     "body": [
       "fx_version 'cerulean'",
       "game 'gta5'",
+      "lua54 'yes'",
       "",
       "client_script '${1:client.lua}'",
       "server_script '${2:server.lua}'",
@@ -108,6 +109,8 @@
     "body": [
       "fx_version 'cerulean'",
       "game 'rdr3'",
+      "rdr3_warning 'I acknowledge that this is a prerelease build of RedM, and I am aware my resources *will* become incompatible once RedM ships.'",
+      "lua54 'yes'",
       "",
       "client_script '${1:client.lua}'",
       "server_script '${2:server.lua}'",
@@ -149,6 +152,110 @@
       "local ped = PlayerPedId()",
       "local coords = GetEntityCoords(ped)",
       "$0"
+    ]
+  },
+  "vector4": {
+    "prefix": "vector4",
+    "description": "vector4 with heading",
+    "body": [
+      "vector4(${1:0.0}, ${2:0.0}, ${3:0.0}, ${4:0.0})"
+    ]
+  },
+  "SetTimeout": {
+    "prefix": "SetTimeout",
+    "description": "Run a function once after a delay",
+    "body": [
+      "SetTimeout(${1:1000}, function()",
+      "\t$0",
+      "end)"
+    ]
+  },
+  "onResourceStart": {
+    "prefix": "onResourceStart",
+    "description": "Handler for when this resource starts",
+    "body": [
+      "AddEventHandler('onResourceStart', function(resourceName)",
+      "\tif resourceName ~= GetCurrentResourceName() then return end",
+      "\t$0",
+      "end)"
+    ]
+  },
+  "onResourceStop": {
+    "prefix": "onResourceStop",
+    "description": "Cleanup when this resource stops",
+    "body": [
+      "AddEventHandler('onResourceStop', function(resourceName)",
+      "\tif resourceName ~= GetCurrentResourceName() then return end",
+      "\t$0",
+      "end)"
+    ]
+  },
+  "playerDropped": {
+    "prefix": "playerDropped",
+    "description": "Server: handler for a player leaving",
+    "body": [
+      "AddEventHandler('playerDropped', function(reason)",
+      "\tlocal src = source",
+      "\t$0",
+      "end)"
+    ]
+  },
+  "RegisterKeyMapping": {
+    "prefix": "RegisterKeyMapping",
+    "description": "Client: command bound to a rebindable key",
+    "body": [
+      "RegisterCommand('${1:command}', function()",
+      "\t$0",
+      "end, false)",
+      "RegisterKeyMapping('${1:command}', '${2:Description}', '${3:keyboard}', '${4:E}')"
+    ]
+  },
+  "RequestModel": {
+    "prefix": "RequestModel",
+    "description": "Load a model and wait until it is ready",
+    "body": [
+      "local model = joaat('${1:model_name}')",
+      "RequestModel(model)",
+      "while not HasModelLoaded(model) do",
+      "\tWait(0)",
+      "end",
+      "$0",
+      "SetModelAsNoLongerNeeded(model)"
+    ]
+  },
+  "AddStateBagChangeHandler": {
+    "prefix": "AddStateBagChangeHandler",
+    "description": "Watch a state bag key for changes",
+    "body": [
+      "AddStateBagChangeHandler('${1:key}', ${2:nil}, function(bagName, key, value, reserved, replicated)",
+      "\t$0",
+      "end)"
+    ]
+  },
+  "SendNUIMessage": {
+    "prefix": "SendNUIMessage",
+    "description": "Client: send a message to the NUI page",
+    "body": [
+      "SendNUIMessage({",
+      "\taction = '${1:action}',",
+      "\t$0",
+      "})"
+    ]
+  },
+  "SetNuiFocus": {
+    "prefix": "SetNuiFocus",
+    "description": "Client: give the NUI page keyboard and mouse focus",
+    "body": [
+      "SetNuiFocus(${1:true}, ${2:true})"
+    ]
+  },
+  "exports": {
+    "prefix": "exports",
+    "description": "Define a resource export",
+    "body": [
+      "exports('${1:name}', function(${2})",
+      "\t$0",
+      "end)"
     ]
   }
 }

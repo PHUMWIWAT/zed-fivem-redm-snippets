@@ -51,6 +51,17 @@ Open a `.lua` file and type a prefix. The snippet appears in the completion list
 | `shared_script` | A shared script line |
 | `vector3` | `vector3(x, y, z)` |
 | `PlayerPedId` | The local ped and its coords |
+| `vector4` | `vector4(x, y, z, w)` |
+| `SetTimeout` | A function run once after a delay |
+| `onResourceStart` | A start handler for this resource only |
+| `onResourceStop` | A stop handler for this resource only |
+| `playerDropped` | A server handler for a player leaving |
+| `RegisterKeyMapping` | A command bound to a rebindable key |
+| `RequestModel` | Load a model, wait for it, then release it |
+| `AddStateBagChangeHandler` | A state bag change handler |
+| `SendNUIMessage` | A message to the NUI page |
+| `SetNuiFocus` | NUI keyboard and mouse focus |
+| `exports` | A resource export |
 
 For example, `CreateThread` inserts:
 
@@ -63,7 +74,7 @@ CreateThread(function()
 end)
 ```
 
-To add your own, edit `snippets/lua.json`, then install the dev extension again.
+To add your own, edit `snippets/lua.json`, then install the dev extension again. `cargo test` checks that the file parses, every prefix is unique and listed in this table, and every body is well formed.
 
 ## Natives
 

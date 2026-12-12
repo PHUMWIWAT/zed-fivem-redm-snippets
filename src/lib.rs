@@ -117,11 +117,71 @@ mod tests {
 
     #[test]
     fn library_path_uses_the_installed_extension_dir() {
-        let work = Path::new(r"C:\Users\pummi\AppData\Local\Zed\extensions\work\fivem-redm-native-snippets");
-        let installed = extension_dir_from_work(work);
+        let extensions = Path::new("Zed").join("extensions");
+        let work = extensions.join("work").join("fivem-redm-native-snippets");
+        let installed = extension_dir_from_work(&work);
         assert_eq!(
             installed,
-            Path::new(r"C:\Users\pummi\AppData\Local\Zed\extensions\installed\fivem-redm-native-snippets")
+            extensions.join("installed").join("fivem-redm-native-snippets")
         );
+    }
+
+    #[test]
+    fn snippets_are_well_formed_and_documented() {
+        let snippets: zed_extension_api::serde_json::Value =
+            zed_extension_api::serde_json::from_str(include_str!("../snippets/lua.json"))
+                .expect("snippets/lua.json is not valid JSON");
+        let readme = include_str!("../README.MD");
+        let mut prefixes = std::collections::HashSet::new();
+
+        for (name, snippet) in snippets.as_object().expect("top level must be an object") {
+            let prefix = snippet["prefix"].as_str().unwrap_or_else(|| panic!("{name}: no prefix"));
+            assert!(prefixes.insert(prefix), "{name}: duplicate prefix {prefix}");
+            assert!(
+                snippet["description"].as_str().is_some_and(|d| !d.is_empty()),
+                "{name}: no description"
+            );
+            assert!(readme.contains(&format!("| `{prefix}` |")), "{name}: missing from README");
+
+            let lines = snippet["body"].as_array().unwrap_or_else(|| panic!("{name}: no body"));
+            assert!(!lines.is_empty(), "{name}: empty body");
+            let body: String = lines
+                .iter()
+                .map(|line| line.as_str().unwrap_or_else(|| panic!("{name}: non-string line")))
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert!(body.matches("$0").count() <= 1, "{name}: more than one $0");
+
+            let stops = tab_stops(&body).unwrap_or_else(|err| panic!("{name}: {err}"));
+            let highest = stops.iter().copied().max().unwrap_or(0);
+            for stop in 1..=highest {
+                assert!(stops.contains(&stop), "{name}: tab stop ${stop} is skipped");
+            }
+        }
+    }
+
+    fn tab_stops(body: &str) -> Result<Vec<u32>, String> {
+        let mut stops = Vec::new();
+        let mut rest = body;
+        while let Some(at) = rest.find('$') {
+            rest = &rest[at + 1..];
+            let (digits, braced) = match rest.strip_prefix('{') {
+                Some(inner) => {
+                    let end = inner.find('}').ok_or("unclosed ${")?;
+                    let placeholder = &inner[..end];
+                    let digits = placeholder.split(':').next().unwrap_or_default();
+                    (digits, true)
+                }
+                None => (&rest[..rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len())], false),
+            };
+            let stop: u32 = digits
+                .parse()
+                .map_err(|_| format!("bad tab stop near ${}", &rest[..rest.len().min(12)]))?;
+            stops.push(stop);
+            if braced {
+                rest = &rest[rest.find('}').unwrap() + 1..];
+            }
+        }
+        Ok(stops)
     }
 }
