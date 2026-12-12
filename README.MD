@@ -1,27 +1,36 @@
-# FiveM RedM Snippets
+# FiveM RedM Snippets for Zed
 
-A [Zed](https://zed.dev) extension for FiveM and RedM Lua. It adds snippets while you type, and it gives Lua Language Server the CitizenFX definitions in `plugin/`.
+Write FiveM and RedM resources in [Zed](https://zed.dev) with completion for CitizenFX natives and short snippets for the code you type in every resource: threads, events, commands, NUI callbacks and `fxmanifest.lua`.
+
+Type `RegisterNetEvent`, press Tab, and you get the full handler with the cursor on the event name. Type `GetEntityCoords(` and Lua Language Server shows the parameters, because it knows the CitizenFX definitions.
 
 This project is not made or endorsed by Cfx.re. The definitions in `plugin/` come from [overextended/fivem-lls-addon](https://github.com/overextended/fivem-lls-addon) (MIT).
+
+## What you get
+
+- **Snippets** for the boilerplate of a FiveM or RedM resource, with tab stops on the parts you change.
+- **Native completion** for CFX natives by default, plus GTA V or RDR3 natives when you choose a game.
+- **Fewer false warnings** from Lua Language Server, which no longer calls `CreateThread` or `TriggerServerEvent` an undefined global.
+- **Nothing runs in your game.** The definitions only tell the editor the names; your server calls the real functions.
 
 ## Requirements
 
 - [Zed](https://zed.dev)
-- Zed's **Lua** extension, so `.lua` files are the Lua language and `lua-language-server` is available
+- Zed's **Lua** extension, so `.lua` files use the Lua language and `lua-language-server` is available
 
 ## Install
 
-The extension is not in Zed's extension list yet. Clone this repository and install it as a dev extension:
+The extension is not in Zed's extension list yet. Clone this repository:
 
 ```powershell
 git clone https://github.com/PHUMWIWAT/zed-fivem-redm-snippets.git
 ```
 
-Open the command palette and run `zed: install dev extension`. Choose the cloned folder, then reopen Zed.
+In Zed, open the command palette, run `zed: install dev extension`, choose the cloned folder, then reopen Zed.
 
 ## Snippets
 
-Open a `.lua` file and type one of these prefixes. The snippet appears in the completion list.
+Open a `.lua` file and type a prefix. The snippet appears in the completion list.
 
 | Prefix | Inserts |
 | --- | --- |
@@ -43,15 +52,24 @@ Open a `.lua` file and type one of these prefixes. The snippet appears in the co
 | `vector3` | `vector3(x, y, z)` |
 | `PlayerPedId` | The local ped and its coords |
 
-Edit `snippets/lua.json` to change them, then install the dev extension again.
+For example, `CreateThread` inserts:
+
+```lua
+CreateThread(function()
+	while true do
+		Wait(0)
+
+	end
+end)
+```
+
+To add your own, edit `snippets/lua.json`, then install the dev extension again.
 
 ## Natives
 
-In a resource `.lua` file, type a function name such as `RegisterCommand`. Lua Language Server completes it from the definitions in `plugin/`. Those files only tell the editor the names. The game still calls the functions when the resource runs.
-
 By default the extension loads `plugin/library/runtime` and `plugin/library/natives/CFX-NATIVE`. It does not run `plugin/plugin.lua`.
 
-To also load game natives, set `game` to `gtav` or `rdr3` in your Zed settings:
+To add game natives, set `game` in your Zed settings:
 
 ```json
 {
@@ -65,6 +83,18 @@ To also load game natives, set `game` to `gtav` or `rdr3` in your Zed settings:
 }
 ```
 
-`gtav` adds `plugin/library/natives/GTAV`. `rdr3` adds `plugin/library/natives/RDR3`. Any other value keeps the default libraries.
+| `game` | Adds |
+| --- | --- |
+| `gtav` | `plugin/library/natives/GTAV` |
+| `rdr3` | `plugin/library/natives/RDR3` |
+| anything else | nothing, only the defaults |
 
 After you install the extension or change `game`, install the dev extension again, reopen Zed, and run `editor: restart language server`.
+
+## Contributing
+
+Found a missing snippet or a wrong definition? Open an issue or a pull request. Snippets live in `snippets/lua.json`; the native definitions come from the upstream addon, so fixes to them belong there.
+
+## License
+
+See [LICENSE](LICENSE). The files in `plugin/` keep their own MIT license from overextended/fivem-lls-addon.
