@@ -117,11 +117,12 @@ mod tests {
 
     #[test]
     fn library_path_uses_the_installed_extension_dir() {
-        let work = Path::new(r"C:\Users\pummi\AppData\Local\Zed\extensions\work\fivem-redm-native-snippets");
-        let installed = extension_dir_from_work(work);
+        let extensions = Path::new("Zed").join("extensions");
+        let work = extensions.join("work").join("fivem-redm-native-snippets");
+        let installed = extension_dir_from_work(&work);
         assert_eq!(
             installed,
-            Path::new(r"C:\Users\pummi\AppData\Local\Zed\extensions\installed\fivem-redm-native-snippets")
+            extensions.join("installed").join("fivem-redm-native-snippets")
         );
     }
 
